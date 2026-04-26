@@ -2,6 +2,52 @@ import { useEffect, useMemo, useState } from 'react';
 import { getNeeds, assignTask } from '../services/api';
 
 const TABS = ['all', 'high', 'medium', 'low'];
+const GUEST_TASKS_KEY = 'hopeworks_guest_tasks';
+
+const DEMO_NEEDS = [
+  {
+    _id: 'demo-1',
+    title: 'Community Nutrition Drive',
+    category: 'health',
+    urgency: 'high',
+    description: 'Help distribute nutrition kits to families with children in need.',
+    location: 'Sadar Bazar',
+    state: 'Delhi',
+    requiredSkill: 'coordination'
+  },
+  {
+    _id: 'demo-2',
+    title: 'Girls Education Mentoring',
+    category: 'education',
+    urgency: 'medium',
+    description: 'Volunteer as a weekend mentor for grade 8-10 students.',
+    location: 'Lucknow Central',
+    state: 'Uttar Pradesh',
+    requiredSkill: 'teaching'
+  },
+  {
+    _id: 'demo-3',
+    title: 'Clean Water Awareness Camp',
+    category: 'community',
+    urgency: 'low',
+    description: 'Assist local teams in running awareness sessions and registration desks.',
+    location: 'Indore East',
+    state: 'Madhya Pradesh',
+    requiredSkill: 'communication'
+  }
+];
+
+const readGuestTasks = () => {
+  try {
+    return JSON.parse(localStorage.getItem(GUEST_TASKS_KEY) || '[]');
+  } catch {
+    return [];
+  }
+};
+
+const writeGuestTasks = (tasks) => {
+  localStorage.setItem(GUEST_TASKS_KEY, JSON.stringify(tasks));
+};
 
 const Dashboard = () => {
   const [needs, setNeeds] = useState([]);
@@ -15,9 +61,10 @@ const Dashboard = () => {
     const fetchNeeds = async () => {
       try {
         const { data } = await getNeeds();
-        setNeeds(Array.isArray(data) ? data : []);
+        setNeeds(Array.isArray(data) && data.length > 0 ? data : DEMO_NEEDS);
       } catch (err) {
-        console.error('Error fetching needs:', err);
+        console.error('Error fetching needs, using demo data:', err);
+        setNeeds(DEMO_NEEDS);
       } finally {
         setLoading(false);
       }
@@ -41,15 +88,48 @@ const Dashboard = () => {
       });
   }, [activeTab, needs, searchTerm]);
 
-  const handleVolunteer = async (needId) => {
-    try {
-      await assignTask(needId);
-      setMessage('Successfully volunteered for this task!');
-      setTimeout(() => setMessage(''), 3000);
-    } catch (err) {
-      setMessage('Failed to assign task. You might already be assigned.');
-      setTimeout(() => setMessage(''), 3000);
+  const saveGuestTask = (need) => {
+    const current = readGuestTasks();
+    const alreadyExists = current.some((task) => task.need?._id === need._id);
+    if (alreadyExists) {
+      return false;
     }
+
+    const next = [
+      ...current,
+      {
+        _id: `guest-${need._id}`,
+        status: 'pending',
+        need: {
+          _id: need._id,
+          title: need.title || need.category || 'NGO Need'
+        }
+      }
+    ];
+
+    writeGuestTasks(next);
+    return true;
+  };
+
+  const handleVolunteer = async (need) => {
+    const hasToken = !!localStorage.getItem('token');
+
+    if (!hasToken) {
+      const created = saveGuestTask(need);
+      setMessage(created ? 'Saved to My Tasks (guest mode).' : 'Already saved in your guest tasks.');
+      setTimeout(() => setMessage(''), 3000);
+      return;
+    }
+
+    try {
+      await assignTask(need._id);
+      setMessage('Successfully volunteered for this task!');
+    } catch (err) {
+      const created = saveGuestTask(need);
+      setMessage(created ? 'Backend not available. Saved locally to My Tasks.' : 'Task already exists locally.');
+    }
+
+    setTimeout(() => setMessage(''), 3000);
   };
 
   if (loading) return <div className="text-center mt-10">Loading needs...</div>;
@@ -60,6 +140,12 @@ const Dashboard = () => {
         <h1 className="text-3xl font-bold">Open NGO Needs</h1>
         <p className="mt-2 text-blue-50">Discover tasks and volunteer where your help matters most.</p>
       </div>
+
+      {!localStorage.getItem('token') && (
+        <div className="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
+          Guest mode is ON. You can browse and save tasks without signing in.
+        </div>
+      )}
 
       {message && <div className="mb-4 rounded-lg bg-green-100 p-3 text-green-800">{message}</div>}
 
@@ -122,7 +208,7 @@ const Dashboard = () => {
                 <p>Skill: {need.requiredSkill || need.category || 'general'}</p>
               </div>
               <button
-                onClick={() => handleVolunteer(need._id)}
+                onClick={() => handleVolunteer(need)}
                 className="w-full rounded-lg bg-blue-600 py-2 font-medium text-white hover:bg-blue-700"
               >
                 Volunteer

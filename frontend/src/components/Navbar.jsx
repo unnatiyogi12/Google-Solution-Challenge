@@ -9,17 +9,19 @@ const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const links = useMemo(() => {
-    if (!user) {
-      return [
-        { to: '/login', label: 'Login' },
-        { to: '/register', label: 'Join Us' }
-      ];
-    }
-
-    return [
+    const baseLinks = [
       { to: '/dashboard', label: 'Dashboard' },
       { to: '/my-tasks', label: 'My Tasks' }
     ];
+
+    if (!user) {
+      return [
+        ...baseLinks,
+        { to: '/login', label: 'Login' }
+      ];
+    }
+
+    return baseLinks;
   }, [user]);
 
   const handleLogout = () => {
@@ -62,13 +64,20 @@ const Navbar = () => {
               </Link>
             );
           })}
-          {user && (
+          {user ? (
             <button
               onClick={handleLogout}
               className="rounded-lg bg-red-500 px-3 py-2 text-sm font-medium text-white hover:bg-red-600"
             >
               Logout
             </button>
+          ) : (
+            <Link
+              to="/register"
+              className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            >
+              Join Us
+            </Link>
           )}
         </div>
       </div>
@@ -91,13 +100,21 @@ const Navbar = () => {
                 </Link>
               );
             })}
-            {user && (
+            {user ? (
               <button
                 onClick={handleLogout}
                 className="rounded-lg bg-red-500 px-3 py-2 text-left text-sm font-medium text-white hover:bg-red-600"
               >
                 Logout
               </button>
+            ) : (
+              <Link
+                to="/register"
+                onClick={handleNavigate}
+                className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              >
+                Join Us
+              </Link>
             )}
           </div>
         </div>
