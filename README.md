@@ -29,6 +29,11 @@ Windows PowerShell:
 Copy-Item frontend\\.env.example frontend\\.env
 ```
 
+Easy option for non-technical users:
+- Double-click `setup-env.bat`
+- It auto-creates env files and opens them in Notepad
+- Paste values, save, close
+
 ## 3) Run app (easy way on Windows)
 
 Double-click `run-local.bat`
