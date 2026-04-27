@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getNeeds, assignTask } from '../services/api';
+import '../styles/Dashboard.css'; // Import the custom styles
 
 const TABS = ['all', 'high', 'medium', 'low'];
 const GUEST_TASKS_KEY = 'hopeworks_guest_tasks';
 
 const DEMO_NEEDS = [
   {
-    _id: 'demo-1',
+    _id: '64a2f1b4c3e80f2d93e5bd11',
     title: 'Community Nutrition Drive',
     category: 'health',
     urgency: 'high',
@@ -16,7 +17,7 @@ const DEMO_NEEDS = [
     requiredSkill: 'coordination'
   },
   {
-    _id: 'demo-2',
+    _id: '64a2f1b4c3e80f2d93e5bd12',
     title: 'Girls Education Mentoring',
     category: 'education',
     urgency: 'medium',
@@ -26,7 +27,7 @@ const DEMO_NEEDS = [
     requiredSkill: 'teaching'
   },
   {
-    _id: 'demo-3',
+    _id: '64a2f1b4c3e80f2d93e5bd13',
     title: 'Clean Water Awareness Camp',
     category: 'community',
     urgency: 'low',
@@ -132,91 +133,99 @@ const Dashboard = () => {
     setTimeout(() => setMessage(''), 3000);
   };
 
-  if (loading) return <div className="text-center mt-10">Loading needs...</div>;
+  if (loading) return <div className="text-center mt-10" style={{fontSize: '1.2rem', color: '#0d9488'}}>Loading needs...</div>;
 
   return (
-    <div className="mx-auto max-w-6xl p-4 md:p-6">
-      <div className="mb-6 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 p-6 text-white shadow-lg">
-        <h1 className="text-3xl font-bold">Open NGO Needs</h1>
-        <p className="mt-2 text-blue-50">Discover tasks and volunteer where your help matters most.</p>
-      </div>
+    <div className="dashboard-page">
+      <div className="dashboard-container">
+        
+        <header className="dashboard-header">
+          <h1>Open NGO Needs</h1>
+          <p>Discover tasks and volunteer where your help matters most.</p>
+        </header>
 
-      {!localStorage.getItem('token') && (
-        <div className="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
-          Guest mode is ON. You can browse and save tasks without signing in.
-        </div>
-      )}
+        {!localStorage.getItem('token') && (
+          <div className="guest-banner">
+            <svg className="detail-icon" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" /></svg>
+            Guest mode is ON. You can browse and save tasks without signing in.
+          </div>
+        )}
 
-      {message && <div className="mb-4 rounded-lg bg-green-100 p-3 text-green-800">{message}</div>}
+        {message && <div className="message-banner">{message}</div>}
 
-      <div className="mb-6 overflow-hidden rounded-xl border border-blue-100 bg-white shadow-sm">
-        <button
-          onClick={() => setShowControls((v) => !v)}
-          className="flex w-full items-center justify-between px-4 py-3 text-left font-semibold text-blue-700"
-        >
-          <span>Filters & Tabs</span>
-          <span>{showControls ? 'Hide' : 'Show'}</span>
-        </button>
+        <div className="controls-card">
+          <button onClick={() => setShowControls((v) => !v)} className="controls-toggle">
+            <span>Filters & Search</span>
+            <span>{showControls ? '▲ Hide' : '▼ Show'}</span>
+          </button>
 
-        {showControls && (
-          <div className="space-y-4 border-t border-blue-100 p-4">
-            <div className="flex flex-wrap gap-2">
-              {TABS.map((tab) => {
-                const isActive = activeTab === tab;
-                return (
+          {showControls && (
+            <div className="controls-body">
+              <div className="tabs-container">
+                {TABS.map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className={`rounded-lg px-4 py-2 text-sm font-semibold capitalize transition ${
-                      isActive ? 'bg-blue-600 text-white' : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
-                    }`}
+                    className={`tab-btn ${activeTab === tab ? 'active' : ''}`}
                   >
                     {tab}
                   </button>
-                );
-              })}
-            </div>
+                ))}
+              </div>
 
-            <input
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search by location, state, category, or description"
-              className="w-full rounded-lg border border-blue-100 px-3 py-2 outline-none ring-blue-300 focus:ring"
-            />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search by location, state, category, or description..."
+                className="search-input"
+              />
+            </div>
+          )}
+        </div>
+
+        <p className="results-count">Showing {filteredNeeds.length} needs</p>
+
+        {filteredNeeds.length === 0 ? (
+          <div className="no-results">
+            <p>No needs found matching your filters. Try adjusting your search!</p>
+          </div>
+        ) : (
+          <div className="needs-grid">
+            {filteredNeeds.slice(0, 120).map((need) => {
+              // Determine urgency class for the badge
+              const urgencyLevel = need.urgency ? need.urgency.toLowerCase() : 'normal';
+              const badgeClass = `urgency-badge urgency-${urgencyLevel}`;
+
+              return (
+                <div key={need._id} className="need-card">
+                  <div className="card-header">
+                    <span className={badgeClass}>{urgencyLevel} urgency</span>
+                    <h3 className="need-title">{need.title || need.category || 'NGO Need'}</h3>
+                  </div>
+                  
+                  <p className="need-desc">{need.description || 'No description available.'}</p>
+                  
+                  <div className="need-details">
+                    <div className="detail-item">
+                      <svg className="detail-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                      {need.location || 'N/A'}, {need.state || 'N/A'}
+                    </div>
+                    <div className="detail-item">
+                      <svg className="detail-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                      Skill: {need.requiredSkill || need.category || 'general'}
+                    </div>
+                  </div>
+
+                  <button onClick={() => handleVolunteer(need)} className="btn-volunteer">
+                    Volunteer Now
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
-
-      <p className="mb-4 text-sm text-gray-600">Showing {filteredNeeds.length} needs</p>
-
-      {filteredNeeds.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-blue-200 bg-blue-50 p-8 text-center text-blue-700">
-          No needs found for this filter.
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {filteredNeeds.slice(0, 120).map((need) => (
-            <div key={need._id} className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-              <div className="mb-2 inline-block rounded-full bg-blue-50 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-blue-700">
-                {need.urgency || 'normal'} urgency
-              </div>
-              <h3 className="mb-2 text-lg font-bold text-gray-800">{need.title || need.category || 'NGO Need'}</h3>
-              <p className="mb-3 text-sm text-gray-600">{need.description || 'No description available.'}</p>
-              <div className="mb-4 space-y-1 text-sm text-gray-500">
-                <p>Location: {need.location || 'N/A'}</p>
-                <p>State: {need.state || 'N/A'}</p>
-                <p>Skill: {need.requiredSkill || need.category || 'general'}</p>
-              </div>
-              <button
-                onClick={() => handleVolunteer(need)}
-                className="w-full rounded-lg bg-blue-600 py-2 font-medium text-white hover:bg-blue-700"
-              >
-                Volunteer
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 };

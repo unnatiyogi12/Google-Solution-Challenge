@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
 import { loginUser, googleLoginUser } from '../services/api';
 import { AuthContext } from '../context/AuthContext';
+import '../styles/Login.css'; // Import the custom styles
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -53,28 +54,45 @@ const Login = () => {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-[80vh]">
-      <div className="bg-white p-8 rounded shadow-md w-96">
-        <h2 className="text-2xl font-bold mb-6 text-center">Login</h2>
-        {error && <p className="text-red-500 mb-4 text-sm">{error}</p>}
+    <div className="login-page">
+      <div className="login-card">
         
-        <form onSubmit={handleSubmit}>
-          <input type="email" placeholder="Email" className="w-full border p-2 mb-4 rounded"
-            value={email} onChange={(e) => setEmail(e.target.value)} required />
-          <input type="password" placeholder="Password" className="w-full border p-2 mb-4 rounded"
-            value={password} onChange={(e) => setPassword(e.target.value)} required />
-          <button disabled={loading} className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700 mb-4">
+        <div className="login-header">
+          <h2 className="login-title">Welcome Back</h2>
+          <p className="login-subtitle">Sign in to continue making an impact.</p>
+        </div>
+
+        {error && <div className="error-message">{error}</div>}
+        
+        <form onSubmit={handleSubmit} className="login-form">
+          <input 
+            type="email" 
+            placeholder="Email Address" 
+            className="form-input"
+            value={email} 
+            onChange={(e) => setEmail(e.target.value)} 
+            required 
+          />
+          <input 
+            type="password" 
+            placeholder="Password" 
+            className="form-input"
+            value={password} 
+            onChange={(e) => setPassword(e.target.value)} 
+            required 
+          />
+          <button disabled={loading} className="btn-login">
             {loading ? 'Logging in...' : 'Login'}
           </button>
         </form>
 
-        <div className="flex items-center my-4">
-          <div className="flex-grow border-t border-gray-300"></div>
-          <span className="mx-2 text-gray-400 text-sm">OR</span>
-          <div className="flex-grow border-t border-gray-300"></div>
+        <div className="divider">
+          <div className="divider-line"></div>
+          <span className="divider-text">OR</span>
+          <div className="divider-line"></div>
         </div>
 
-        <div className="flex justify-center">
+        <div className="google-wrapper">
           <GoogleLogin
             onSuccess={handleGoogleSuccess}
             onError={handleGoogleError}
@@ -82,9 +100,15 @@ const Login = () => {
           />
         </div>
 
-        <p className="mt-4 text-sm text-center">
-          Need an account? <Link to="/register" className="text-blue-600">Register</Link>
-        </p>
+        <div className="auth-links">
+          <p>
+            Need an account? <Link to="/register" className="auth-link-text">Register here</Link>
+          </p>
+          <p>
+            Want to explore first? <Link to="/dashboard" className="auth-link-text">Continue as Guest</Link>
+          </p>
+        </div>
+
       </div>
     </div>
   );

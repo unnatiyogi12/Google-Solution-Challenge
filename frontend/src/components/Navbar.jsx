@@ -1,6 +1,7 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useContext, useMemo, useState } from 'react';
-import { AuthContext } from '../context/AuthContext';
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useContext, useState } from "react";
+import { AuthContext } from "../context/AuthContext";
+import "../styles/Navbar.css";
 
 const Navbar = () => {
   const { user, logout } = useContext(AuthContext);
@@ -8,115 +9,87 @@ const Navbar = () => {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const links = useMemo(() => {
-    const baseLinks = [
-      { to: '/dashboard', label: 'Dashboard' },
-      { to: '/my-tasks', label: 'My Tasks' }
-    ];
-
-    if (!user) {
-      return [
-        ...baseLinks,
-        { to: '/login', label: 'Login' }
-      ];
-    }
-
-    return baseLinks;
-  }, [user]);
+  const isActive = (path) => location.pathname === path;
 
   const handleLogout = () => {
     logout();
     setMenuOpen(false);
-    navigate('/');
+    navigate("/");
   };
 
-  const handleNavigate = () => {
-    setMenuOpen(false);
-  };
+  const closeMenu = () => setMenuOpen(false);
 
   return (
-    <nav className="sticky top-0 z-40 border-b border-blue-100 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <Link to="/" className="text-xl font-bold tracking-wide text-blue-700" onClick={handleNavigate}>
+    <nav className="navbar">
+      <div className="navbar-container">
+
+        {/* Logo */}
+        <Link to="/" className="logo" onClick={closeMenu}>
           HopeWorks NGO
         </Link>
 
+        {/* Mobile Toggle */}
         <button
-          onClick={() => setMenuOpen((v) => !v)}
-          className="rounded-md border border-blue-200 px-3 py-1 text-sm font-medium text-blue-700 md:hidden"
-          aria-label="Toggle navigation menu"
+          className="menu-btn"
+          onClick={() => setMenuOpen(!menuOpen)}
         >
-          {menuOpen ? 'Close' : 'Menu'}
+          {menuOpen ? "Close" : "Menu"}
         </button>
 
-        <div className="hidden items-center gap-2 md:flex">
-          {links.map((link) => {
-            const isActive = location.pathname === link.to;
-            return (
-              <Link
-                key={link.to}
-                to={link.to}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
-                  isActive ? 'bg-blue-600 text-white' : 'text-blue-700 hover:bg-blue-50'
-                }`}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
+        {/* Desktop Menu */}
+        <div className="nav-links">
+          <Link to="/dashboard" className={isActive("/dashboard") ? "link active" : "link"}>
+            Dashboard
+          </Link>
+
+          <Link to="/my-tasks" className={isActive("/my-tasks") ? "link active" : "link"}>
+            My Tasks
+          </Link>
+
+          {!user && (
+            <Link to="/login" className={isActive("/login") ? "link active" : "link"}>
+              Login
+            </Link>
+          )}
+
           {user ? (
-            <button
-              onClick={handleLogout}
-              className="rounded-lg bg-red-500 px-3 py-2 text-sm font-medium text-white hover:bg-red-600"
-            >
+            <button className="logout-btn" onClick={handleLogout}>
               Logout
             </button>
           ) : (
-            <Link
-              to="/register"
-              className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
-            >
+            <Link to="/register" className="join-btn">
               Join Us
             </Link>
           )}
         </div>
       </div>
 
+      {/* Mobile Menu */}
       {menuOpen && (
-        <div className="border-t border-blue-100 bg-white px-4 py-3 md:hidden">
-          <div className="flex flex-col gap-2">
-            {links.map((link) => {
-              const isActive = location.pathname === link.to;
-              return (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  onClick={handleNavigate}
-                  className={`rounded-lg px-3 py-2 text-sm font-medium ${
-                    isActive ? 'bg-blue-600 text-white' : 'text-blue-700 hover:bg-blue-50'
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-            {user ? (
-              <button
-                onClick={handleLogout}
-                className="rounded-lg bg-red-500 px-3 py-2 text-left text-sm font-medium text-white hover:bg-red-600"
-              >
-                Logout
-              </button>
-            ) : (
-              <Link
-                to="/register"
-                onClick={handleNavigate}
-                className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
-              >
-                Join Us
-              </Link>
-            )}
-          </div>
+        <div className="mobile-menu">
+          <Link to="/dashboard" onClick={closeMenu} className={isActive("/dashboard") ? "link active" : "link"}>
+            Dashboard
+          </Link>
+
+          <Link to="/my-tasks" onClick={closeMenu} className={isActive("/my-tasks") ? "link active" : "link"}>
+            My Tasks
+          </Link>
+
+          {!user && (
+            <Link to="/login" onClick={closeMenu} className={isActive("/login") ? "link active" : "link"}>
+              Login
+            </Link>
+          )}
+
+          {user ? (
+            <button className="logout-btn" onClick={handleLogout}>
+              Logout
+            </button>
+          ) : (
+            <Link to="/register" onClick={closeMenu} className="join-btn">
+              Join Us
+            </Link>
+          )}
         </div>
       )}
     </nav>

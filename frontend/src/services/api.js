@@ -23,5 +23,6 @@ export const getNeeds = () => api.get('/needs');
 export const assignTask = (needId) => api.post('/tasks/assign', { needId });
 export const getMyTasks = () => api.get('/tasks/my');
 export const updateTaskStatus = (taskId, status) => api.post('/tasks/update', { taskId, status });
+export const deleteTask = (taskId) => api.delete(`/tasks/${taskId}`);
 
 export default api;
