@@ -1,72 +1,188 @@
-# HopeWorks NGO
+# 🚀HopesWorks NGO
 
-Simple volunteer-task web app with:
-- `frontend` (React, port `3000`)
-- `backend` (Node/Express/MongoDB, port `5000`)
+## 🌍 Overview
 
-## 1) One-time setup
+The Smart Resource Allocation System is designed to bridge the gap between **community needs** and **volunteer support**.
+It transforms scattered survey data into actionable insights and enables volunteers to take real-time action where help is needed most.
 
-1. Install Node.js LTS: https://nodejs.org
-2. Clone the repo:
+---
+
+## 🎯 Problem Statement
+
+NGOs and local organizations collect large amounts of data about community issues (health, nutrition, etc.), but:
+
+* Data is scattered and hard to interpret
+* Urgent needs are not clearly identified
+* Volunteers are not efficiently assigned
+
+👉 This leads to **delayed response and reduced impact**
+
+---
+
+## 💡 Solution
+
+Our platform:
+
+* Centralizes all community data
+* Identifies high-priority issues using data analysis
+* Connects volunteers to the right tasks
+* Enables real-time task assignment and tracking
+
+---
+
+## ✨ Key Features
+
+* 📊 **Centralized Dashboard**
+  View all community needs in one place
+
+* 🤖 **AI-Based Prioritization**
+  Categorizes urgency (High / Medium / Low)
+
+* 🤝 **Smart Volunteer Matching**
+  Assigns tasks based on needs and availability
+
+* 📍 **Geo-Based Insights**
+  Highlights high-impact locations
+
+* ⚡ **Real-Time Task Assignment**
+  “Help Now” feature for instant action
+
+* 📈 **Impact Tracking**
+  Track task status (Pending → Completed)
+
+---
+
+## 🏗️ Tech Stack
+
+### 🟢 Frontend
+
+* React.js
+* HTML, CSS, JavaScript
+
+### 🔵 Backend
+
+* Node.js
+* Express.js
+
+### 🟡 Database
+
+* MongoDB (Atlas)
+* Mongoose
+
+### 🔐 Authentication
+
+* JWT (JSON Web Tokens)
+* Google OAuth
+
+### 🧠 Data Processing
+
+* Python (Pandas, NumPy)
+
+---
+
+## ⚙️ Installation & Setup
+
+### 1️⃣ Clone the repository
+
 ```bash
-git clone https://github.com/ShiroOni23/hopeworks-ngo.git
-cd hopeworks-ngo
+git clone <your-repo-link>
+cd google-hackathon
 ```
 
-## 2) Environment files (important)
+---
 
-Create `backend/.env` from `backend/.env.example` and fill real values.
+### 2️⃣ Backend Setup
 
-Windows PowerShell:
-```powershell
-Copy-Item backend\\.env.example backend\\.env
-```
-
-Optional: create `frontend/.env` from `frontend/.env.example` if you want frontend Google client ID from env.
-
-Windows PowerShell:
-```powershell
-Copy-Item frontend\\.env.example frontend\\.env
-```
-
-Easy option for non-technical users:
-- Double-click `setup-env.bat`
-- It auto-creates env files and opens them in Notepad
-- Paste values, save, close
-
-## 3) Run app (easy way on Windows)
-
-Double-click `run-local.bat`
-
-It opens 2 terminals and starts backend + frontend.
-
-Then open:
-- `http://localhost:3000`
-
-## 4) Run app (manual way)
-
-Backend:
 ```bash
 cd backend
 npm install
-npm start
 ```
 
-Frontend:
+Create a `.env` file:
+
+```env
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_secret_key
+GOOGLE_CLIENT_ID=your_google_client_id
+```
+
+Run backend:
+
+```bash
+node server.js
+```
+
+---
+
+### 3️⃣ Frontend Setup
+
 ```bash
 cd frontend
 npm install
 npm start
 ```
 
-## 5) Login notes
+---
 
-- Email/password works with register/login flow.
-- Google login requires valid Google OAuth Client configuration for:
-  - Authorized JavaScript origin: `http://localhost:3000`
+## 🔑 API Endpoints
 
-## Security note (please read)
+### 🔐 Auth
 
-Do **not** commit real `.env` files to GitHub, even in private repos.
-- Team-safe approach: keep `.env.example` in repo
-- Share real `.env` values only in private channel (WhatsApp private message, 1Password, Bitwarden, etc.)
+* `POST /api/auth/register`
+* `POST /api/auth/login`
+* `POST /api/auth/google`
+
+### 📊 Needs
+
+* `GET /api/needs`
+
+### 🧩 Tasks
+
+* `POST /api/tasks/assign`
+* `GET /api/tasks/my`
+* `POST /api/tasks/update`
+
+---
+
+## 🔄 Workflow
+
+1. User registers/logs in
+2. Dashboard displays community needs
+3. Volunteer clicks **Help Now**
+4. Task is assigned and stored
+5. Volunteer tracks and completes task
+
+---
+
+## 🚀 Future Enhancements
+
+* 🌍 Live Map Integration (heatmaps & GPS tracking)
+* 🤖 AI-based prediction of future risk areas
+* 🔔 Real-time notifications (SMS/Email)
+* 🏢 NGO & Government data integration
+* 🌐 Multi-language support
+
+---
+
+## 🏆 Impact
+
+* Faster response to urgent needs
+* Better resource allocation
+* Improved volunteer coordination
+* Data-driven decision making
+
+---
+
+## 👩‍💻 Contributors
+
+* Unnati Yogi (Backend & System Design)
+* Arti Verma  (Frontend Designing)
+* Sanjana Jha and Khushi Yadav (Presentation Creation )
+
+---
+
+## 📌 Conclusion
+
+This system transforms raw data into **real-time action**, ensuring that help reaches the right place at the right time.
+
+---
